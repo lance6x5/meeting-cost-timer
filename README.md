@@ -16,22 +16,29 @@ _Repository: `meeting-cost-timer`_
 
 ## Features
 
+- **A taxi meter for meetings.** The running cost shows as big red seven-segment digits on a black
+  meter face, readable across a room, with elapsed time, passengers, cost per hour and per minute.
+  Cab-yellow light theme and a glowing night-cab dark theme that follow your system setting.
+- **Flag-down lever** to start, pause and resume; **End & save** prints a **receipt** (pick-up and
+  drop-off, time on the meter, a line per tariff, total fare) that you can copy or reprint later.
 - Enter the number of attendees and an average annual salary (USD, EUR, GBP, INR, CAD), or switch to
-  **advanced mode** to add attendee groups by role (e.g. 3 engineers at 150k, 1 director at 220k).
+  **tariffs by role** (e.g. 3 engineers at 150k, 1 director at 220k); each tariff shows its hourly cost.
 - **Fully loaded multiplier** (default 1.3x) for benefits and overhead, and editable working hours per year (default 2,080).
-- Start / Pause / Reset, plus **End & save** to record the meeting in history.
-- Large animated counter driven by `requestAnimationFrame`. Elapsed time is computed from timestamps,
-  so it stays accurate when the tab is backgrounded. A running timer also survives a page refresh.
-- Color shifts from green to yellow to red as the cost approaches one hour's worth of meeting.
+- **Fare cap** (optional): a light bar fills toward the cap and the meter flags OVER CAP when you pass it.
+  Without a cap, the bar fills green to amber to red over one hour's fare.
+- Elapsed time is computed from timestamps, so it stays accurate when the tab is backgrounded.
+  A running meter also survives a page refresh.
 - Fun milestone messages ("That's a nice lunch for the team", "That's a new laptop", ...).
   Edit them in [`src/config/milestones.js`](src/config/milestones.js).
+- **Undo** for saving, resetting, deleting a meeting and removing a tariff.
+- **Keyboard shortcuts:** Space start/pause, E end & save, F presentation mode.
 - **Presentation mode** goes fullscreen for screen sharing in Teams/Zoom.
 - **Share links**: the setup is encoded in the URL query string, e.g.
-  `?n=8&s=120000&c=USD&m=1.3&h=2080` or `?c=EUR&g=Engineer:3:150000,Director:1:220000`.
+  `?n=8&s=120000&c=USD&m=1.3&h=2080` or `?c=EUR&g=Engineer:3:150000,Director:1:220000` (add `&b=500` for a fare cap).
 - **Copy summary**: "This 47-minute meeting with 8 people cost about $1,240."
-- History of completed meetings (localStorage) with total cost to date.
-- Export / Import JSON backup and "Reset all data" with confirmation.
-- Installable PWA that works offline; light and dark mode; keyboard accessible.
+- **Trip log** of completed meetings (localStorage) with total cost to date.
+- Export / Import JSON backup and "Delete all data" with confirmation.
+- Installable PWA that works offline; keyboard accessible; respects reduced motion.
 
 ## Local development
 
@@ -63,7 +70,10 @@ src/url.js               Query-string encode/decode for share links
 src/timer.js             Drift-free stopwatch
 src/storage.js           localStorage wrappers, export/import
 src/config/milestones.js Editable milestone list and approximate FX rates
-src/style.css            Styles (CSS variables, light/dark)
+src/style.css            Styles (CSS variables, light/dark taxi-meter theme)
+src/segments.js          Seven-segment fare digits (SVG)
+src/receipt.js           Printed meter receipt
+src/fonts/               Self-hosted fonts (see THIRD-PARTY-NOTICES.md)
 src/feedback.js          Builds pre-filled GitHub issue URLs
 src/visits.js            Anonymous visit counter (Abacus)
 public/                  Logo, favicon and PWA icons
@@ -108,7 +118,7 @@ Burnrate is **source-available**, not open source in the OSI sense. It is licens
 - **Commercial use needs a separate license:** this includes selling it, hosting it as a paid service, or using it inside a business product. Commercial licenses are available from Silverlight DevTech; to ask, open a [GitHub issue on this repo](https://github.com/lance6x5/meeting-cost-timer/issues).
 - **Redistribution:** anyone who shares a copy must keep [LICENSE.md](LICENSE.md) and its `Required Notice:` line.
 
-Third-party dependencies keep their own licenses.
+Third-party dependencies and the bundled fonts keep their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Trademarks
 

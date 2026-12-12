@@ -10,6 +10,7 @@ export const DEFAULT_SETUP = Object.freeze({
   multiplier: 1.3,
   hoursPerYear: 2080,
   advanced: false,
+  budget: 0,
   groups: [
     { role: 'Engineer', count: 3, salary: 150000 },
     { role: 'Director', count: 1, salary: 220000 }
@@ -45,6 +46,7 @@ export function normalizeSetup(input = {}) {
     multiplier: num(input.multiplier, d.multiplier, 0.1),
     hoursPerYear: num(input.hoursPerYear, d.hoursPerYear, 1),
     advanced: Boolean(input.advanced),
+    budget: num(input.budget, 0),
     groups
   };
 }
@@ -64,6 +66,26 @@ export function totalAnnualSalary(setup) {
 /** Fully loaded cost of the whole meeting per hour. */
 export function costPerHour(setup) {
   return (totalAnnualSalary(setup) * setup.multiplier) / setup.hoursPerYear;
+}
+
+/** Fully loaded cost per hour of one attendee group ("tariff"). */
+export function groupCostPerHour(group, setup) {
+  return (group.count * group.salary * setup.multiplier) / setup.hoursPerYear;
+}
+
+/**
+ * How full the meter's light bar is, from 0 to 1: progress toward the fare cap
+ * when one is set, otherwise toward one hour's worth of meeting.
+ */
+export function heatRatio(cost, setup) {
+  const target = setup.budget > 0 ? setup.budget : costPerHour(setup);
+  if (!(target > 0)) return 0;
+  return Math.min(1, Math.max(0, cost / target));
+}
+
+/** True once a fare cap is set and the cost has reached it. */
+export function overBudget(cost, setup) {
+  return setup.budget > 0 && cost >= setup.budget;
 }
 
 /** Cost of the meeting after `elapsedMs` milliseconds. */

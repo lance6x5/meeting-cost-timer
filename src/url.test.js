@@ -27,4 +27,12 @@ describe('url encoding', () => {
     expect(back.advanced).toBe(true);
     expect(back.groups).toEqual(s.groups);
   });
+
+  it('round-trips an optional fare cap and leaves it out when unset', () => {
+    const capped = normalizeSetup({ attendees: 5, budget: 500 });
+    expect(encodeSetup(capped)).toContain('b=500');
+    expect(decodeSetup(`?${encodeSetup(capped)}`).budget).toBe(500);
+    expect(encodeSetup(normalizeSetup({ attendees: 5 }))).not.toContain('b=');
+    expect(decodeSetup('?b=250').budget).toBe(250);
+  });
 });

@@ -6,7 +6,10 @@ import {
   costAt,
   milestonesFor,
   currentMilestone,
-  costHue
+  costHue,
+  groupCostPerHour,
+  heatRatio,
+  overBudget
 } from './cost.js';
 
 describe('cost calculations', () => {
@@ -74,5 +77,45 @@ describe('costHue', () => {
     expect(costHue(50, 100)).toBe(60);
     expect(costHue(500, 100)).toBe(0);
     expect(costHue(10, 0)).toBe(120);
+  });
+});
+
+describe('tariffs and the fare cap', () => {
+  const s = normalizeSetup({
+    advanced: true,
+    multiplier: 1,
+    hoursPerYear: 2000,
+    groups: [
+      { role: 'Engineer', count: 3, salary: 150000 },
+      { role: 'Director', count: 1, salary: 220000 }
+    ]
+  });
+
+  it('prices each tariff per hour and they add up to the meeting rate', () => {
+    expect(groupCostPerHour(s.groups[0], s)).toBeCloseTo(225);
+    expect(groupCostPerHour(s.groups[1], s)).toBeCloseTo(110);
+    const sum = s.groups.reduce((t, g) => t + groupCostPerHour(g, s), 0);
+    expect(sum).toBeCloseTo(costPerHour(s));
+  });
+
+  it('defaults to no cap and keeps a valid one', () => {
+    expect(normalizeSetup({}).budget).toBe(0);
+    expect(normalizeSetup({ budget: '450' }).budget).toBe(450);
+    expect(normalizeSetup({ budget: -3 }).budget).toBe(0);
+    expect(normalizeSetup({ budget: 'abc' }).budget).toBe(0);
+  });
+
+  it('fills the light bar toward one hour, or toward the cap when set', () => {
+    expect(heatRatio(0, s)).toBe(0);
+    expect(heatRatio(costPerHour(s) / 2, s)).toBeCloseTo(0.5);
+    expect(heatRatio(costPerHour(s) * 3, s)).toBe(1);
+    const capped = { ...s, budget: 100 };
+    expect(heatRatio(25, capped)).toBeCloseTo(0.25);
+  });
+
+  it('flags going over the cap only when a cap is set', () => {
+    expect(overBudget(1e9, s)).toBe(false);
+    expect(overBudget(99, { ...s, budget: 100 })).toBe(false);
+    expect(overBudget(100, { ...s, budget: 100 })).toBe(true);
   });
 });

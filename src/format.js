@@ -21,6 +21,27 @@ export function formatMoney(amount, currency, fractionDigits = 2) {
   return moneyFormatters.get(key).format(amount);
 }
 
+/**
+ * Split a formatted amount into its currency symbol and the number itself,
+ * e.g. 1234.5 USD -> { symbol: '$', number: '1,234.50' }. The meter draws the
+ * number in seven-segment digits and prints the symbol beside it.
+ */
+export function splitMoney(amount, currency, fractionDigits = 2, locale = undefined) {
+  const parts = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits
+  }).formatToParts(amount);
+  let symbol = '';
+  let number = '';
+  for (const part of parts) {
+    if (part.type === 'currency') symbol = part.value;
+    else if (part.type !== 'literal') number += part.value;
+  }
+  return { symbol, number };
+}
+
 /** Format milliseconds as H:MM:SS (or M:SS under an hour). */
 export function formatClock(ms) {
   const total = Math.floor(Math.max(0, ms) / 1000);

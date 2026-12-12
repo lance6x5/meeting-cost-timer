@@ -3,6 +3,7 @@
  * pre-configured. Example:
  *   ?n=8&s=120000&c=USD&m=1.3&h=2080
  *   ?c=EUR&m=1.3&g=Engineer:3:150000,Director:1:220000   (advanced mode)
+ *   &b=500                                                (optional fare cap)
  */
 import { normalizeSetup } from './cost.js';
 
@@ -25,6 +26,7 @@ export function encodeSetup(setup) {
   p.set('c', setup.currency);
   p.set('m', String(setup.multiplier));
   p.set('h', String(setup.hoursPerYear));
+  if (setup.budget > 0) p.set('b', String(setup.budget));
   return p.toString();
 }
 
@@ -34,7 +36,7 @@ export function encodeSetup(setup) {
  */
 export function decodeSetup(search, base = {}) {
   const p = new URLSearchParams(search);
-  const keys = ['n', 's', 'c', 'm', 'h', 'g'];
+  const keys = ['n', 's', 'c', 'm', 'h', 'g', 'b'];
   if (!keys.some((k) => p.has(k))) return null;
 
   const out = { ...base };
@@ -62,5 +64,6 @@ export function decodeSetup(search, base = {}) {
   if (p.has('c')) out.currency = p.get('c').toUpperCase();
   if (p.has('m')) out.multiplier = p.get('m');
   if (p.has('h')) out.hoursPerYear = p.get('h');
+  if (p.has('b')) out.budget = p.get('b');
   return normalizeSetup(out);
 }

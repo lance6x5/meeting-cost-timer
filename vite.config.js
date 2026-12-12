@@ -17,12 +17,12 @@ export default defineConfig({
       manifest: {
         name: 'Burnrate - Meeting Cost Timer',
         short_name: 'Burnrate',
-        description: 'Burnrate: every minute has a price tag. A live ticker showing how much a meeting is costing in real time.',
+        description: 'Burnrate: every minute has a price tag. A taxi meter for meetings that shows what a meeting is costing in real time.',
         start_url: '/meeting-cost-timer/',
         scope: '/meeting-cost-timer/',
         display: 'standalone',
-        background_color: '#1c0f08',
-        theme_color: '#c2410c',
+        background_color: '#0f0e0c',
+        theme_color: '#f7c21b',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -31,7 +31,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Never cache or intercept the anonymous visit counter.
         runtimeCaching: [
           {

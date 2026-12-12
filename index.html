@@ -3,61 +3,163 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Burnrate: every minute has a price tag. A live ticker showing how much a meeting is costing in real time." />
+    <meta name="description" content="Burnrate: every minute has a price tag. A taxi meter for meetings that shows what a meeting is costing in real time." />
     <meta name="author" content="Silverlight DevTech" />
     <meta name="copyright" content="© 2026 Silverlight DevTech" />
-    <meta name="theme-color" content="#c2410c" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7c21b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Burnrate - Every minute has a price tag</title>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">Skip to the meter</a>
+    <div class="checker checker-top" aria-hidden="true"></div>
     <header class="site-header">
       <div class="brand">
-        <img class="brand-mark" src="logo-mark.svg" alt="" width="44" height="44" />
+        <svg class="brand-mark" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true" focusable="false">
+          <rect x="4" y="14" width="56" height="40" rx="6" class="mark-body" />
+          <rect x="4" y="44" width="56" height="10" class="mark-check" />
+          <path d="M32 18c5 8 13 12 13 22 0 7-6 11-13 11s-13-4-13-11c0-6 4-9 6-13 1 4 3 6 5 7-1-5 0-11 2-16Z" class="mark-flame" />
+          <circle cx="32" cy="41" r="6" class="mark-body" />
+          <path d="M32 41v-4M32 41l3 2" class="mark-hand" />
+        </svg>
         <div>
           <h1>Burnrate</h1>
-          <p class="tagline">Every minute has a price tag. A live meeting cost timer.</p>
+          <p class="tagline">Every minute has a price tag. A taxi meter for meetings.</p>
         </div>
       </div>
-      <details class="feedback" id="feedback">
-        <summary class="btn btn-ghost btn-small">Feedback</summary>
-        <div class="feedback-panel" role="group" aria-label="Send feedback">
-          <a id="fb-bug" class="btn btn-small" href="https://github.com/lance6x5/meeting-cost-timer/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Report a bug</a>
-          <a id="fb-feature" class="btn btn-small" href="https://github.com/lance6x5/meeting-cost-timer/issues/new?template=feature_request.yml" target="_blank" rel="noopener">Request a feature</a>
-          <p class="muted feedback-note">Opens GitHub — a free GitHub account is required. Don't include personal data.</p>
-        </div>
-      </details>
+      <div class="header-actions">
+        <details class="feedback" id="feedback">
+          <summary class="btn btn-quiet btn-small">Feedback</summary>
+          <div class="feedback-panel" role="group" aria-label="Send feedback">
+            <a id="fb-bug" class="btn btn-small" href="https://github.com/lance6x5/meeting-cost-timer/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Report a bug</a>
+            <a id="fb-feature" class="btn btn-small" href="https://github.com/lance6x5/meeting-cost-timer/issues/new?template=feature_request.yml" target="_blank" rel="noopener">Request a feature</a>
+            <p class="feedback-note">Opens GitHub. A free GitHub account is required. Don't include personal data.</p>
+          </div>
+        </details>
+      </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <!-- Live ticker. This element is what goes fullscreen in presentation mode. -->
-      <section id="stage" class="stage card" aria-labelledby="stage-heading">
-        <h2 id="stage-heading" class="visually-hidden">Live meeting cost</h2>
-        <p id="stage-title" class="stage-title" hidden></p>
-        <div class="counter" id="counter" role="timer" aria-live="off" aria-atomic="true">$0.00</div>
-        <div class="meta">
-          <span>Elapsed <strong id="elapsed">0:00</strong></span>
-          <span><strong id="people">0</strong> people</span>
-          <span><strong id="rate">$0</strong>/hour</span>
-        </div>
-        <p id="milestone" class="milestone" aria-live="polite" aria-atomic="true"></p>
+      <div class="cab">
+        <!-- The meter. This element is what goes fullscreen in presentation mode. -->
+        <section id="stage" class="meter" aria-labelledby="stage-heading" data-state="idle">
+          <h2 id="stage-heading" class="visually-hidden">Live meeting cost</h2>
+          <div class="meter-head">
+            <p class="roof-sign" id="meter-status" aria-live="polite">For hire</p>
+            <p id="stage-title" class="stage-title" hidden></p>
+          </div>
 
-        <div class="controls" role="group" aria-label="Timer controls">
-          <button id="btn-start" class="btn btn-primary" type="button">Start</button>
-          <button id="btn-reset" class="btn" type="button">Reset</button>
-          <button id="btn-save" class="btn" type="button">End &amp; save</button>
-          <button id="btn-present" class="btn" type="button" aria-pressed="false">Presentation mode</button>
-        </div>
-        <div class="controls secondary" role="group" aria-label="Sharing">
-          <button id="btn-copy-summary" class="btn btn-ghost" type="button">Copy summary</button>
-          <button id="btn-copy-link" class="btn btn-ghost" type="button">Copy setup link</button>
-        </div>
-      </section>
+          <div class="meter-face">
+            <div class="fare-row">
+              <span class="face-label">Fare</span>
+              <span class="fare-currency" id="fare-currency">USD</span>
+              <span class="cap-badge" id="cap-badge" hidden>Over cap</span>
+            </div>
+            <div class="counter" id="counter" role="timer" aria-live="off" aria-atomic="true" aria-label="Meeting cost $0.00, elapsed 0:00">
+              <span class="fare-symbol" id="fare-symbol" aria-hidden="true">$</span>
+              <span class="seg-line seg-fare" id="fare-digits" aria-hidden="true"></span>
+            </div>
 
-      <section class="card" aria-labelledby="setup-heading">
-        <h2 id="setup-heading">Setup</h2>
+            <dl class="readouts">
+              <div class="readout readout-time">
+                <dt class="face-label">Time</dt>
+                <dd><span class="seg-line seg-small" id="elapsed-digits" aria-hidden="true"></span><span class="visually-hidden" id="elapsed">0:00</span></dd>
+              </div>
+              <div class="readout">
+                <dt class="face-label">Passengers</dt>
+                <dd id="people">0</dd>
+              </div>
+              <div class="readout">
+                <dt class="face-label">Per hour</dt>
+                <dd id="rate">$0</dd>
+              </div>
+              <div class="readout">
+                <dt class="face-label">Per minute</dt>
+                <dd id="rate-min">$0</dd>
+              </div>
+            </dl>
+
+            <div class="heat">
+              <div class="led-bar" id="led-bar" aria-hidden="true"></div>
+              <p class="heat-caption face-label" id="heat-caption">One hour's fare</p>
+            </div>
+            <p id="milestone" class="milestone" aria-live="polite" aria-atomic="true"></p>
+          </div>
+
+          <div class="meter-controls">
+            <button id="btn-start" class="flag" type="button" aria-keyshortcuts="Space" data-flag="up">
+              <svg class="flag-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <g class="flag-arm">
+                  <rect x="7" y="10" width="6" height="40" rx="3" class="flag-pole" />
+                  <rect x="13" y="10" width="34" height="20" rx="2" class="flag-plate" />
+                  <path d="M18 16.5h24M18 23.5h16" class="flag-lines" />
+                </g>
+                <circle cx="10" cy="50" r="6.5" class="flag-hub" />
+              </svg>
+              <span class="flag-text">
+                <span class="flag-label" id="flag-label">Start the meter</span>
+                <span class="flag-sub" id="flag-sub">Flag down</span>
+              </span>
+            </button>
+            <div class="ride-actions">
+              <button id="btn-save" class="btn btn-strong" type="button" aria-keyshortcuts="E">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3" /></svg>
+                <span>End &amp; save</span>
+              </button>
+              <button id="btn-reset" class="btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="share-actions" role="group" aria-label="Share and present">
+            <button id="btn-present" class="btn btn-quiet" type="button" aria-pressed="false" aria-keyshortcuts="F">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              <span id="present-label">Present</span>
+            </button>
+            <button id="btn-copy-summary" class="btn btn-quiet" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 8h11v12H8zM5 16V4h11" /></svg>
+              <span>Copy summary</span>
+            </button>
+            <button id="btn-copy-link" class="btn btn-quiet" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+              <span>Copy setup link</span>
+            </button>
+          </div>
+          <p class="kbd-hint">Keys: <kbd>Space</kbd> start or pause, <kbd>E</kbd> end &amp; save, <kbd>F</kbd> present.</p>
+        </section>
+
+        <!-- Printed when a meeting is ended and saved (or reprinted from the trip log). -->
+        <section id="receipt" class="receipt-slot" aria-labelledby="receipt-heading" tabindex="-1" hidden>
+          <div class="receipt" id="receipt-paper">
+            <p class="receipt-brand">Burnrate</p>
+            <h2 id="receipt-heading" class="receipt-title">Meter receipt</h2>
+            <p class="receipt-meeting" id="receipt-meeting"></p>
+            <dl class="receipt-lines" id="receipt-lines"></dl>
+            <div class="receipt-total">
+              <span>Total fare</span>
+              <strong id="receipt-total"></strong>
+            </div>
+            <p class="receipt-note" id="receipt-note"></p>
+            <p class="receipt-foot">Thanks for riding. Tip not included.</p>
+          </div>
+          <div class="receipt-actions">
+            <button id="btn-receipt-copy" class="btn" type="button">Copy receipt</button>
+            <button id="btn-receipt-undo" class="btn" type="button">Undo save</button>
+            <button id="btn-receipt-close" class="btn btn-strong" type="button">Done</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel setup" aria-labelledby="setup-heading">
+        <div class="panel-head">
+          <h2 id="setup-heading">Fare setup</h2>
+          <p class="panel-sub">Who's in the meeting and what their time costs. Changes apply to the meter right away.</p>
+        </div>
         <form id="setup-form" novalidate>
           <div class="field">
             <label for="title">Meeting title <span class="optional">(optional)</span></label>
@@ -65,14 +167,16 @@
           </div>
 
           <fieldset class="field mode">
-            <legend>Attendees</legend>
-            <label class="radio"><input type="radio" name="mode" value="simple" checked /> Simple (one average)</label>
-            <label class="radio"><input type="radio" name="mode" value="advanced" /> Advanced (groups by role)</label>
+            <legend>How to price attendees</legend>
+            <div class="segmented">
+              <label><input type="radio" name="mode" value="simple" checked /><span>One average salary</span></label>
+              <label><input type="radio" name="mode" value="advanced" /><span>Tariffs by role</span></label>
+            </div>
           </fieldset>
 
-          <div id="simple-fields" class="grid">
+          <div id="simple-fields" class="grid two">
             <div class="field">
-              <label for="attendees">Number of attendees</label>
+              <label for="attendees">Attendees</label>
               <input id="attendees" name="attendees" type="number" min="1" max="10000" step="1" inputmode="numeric" />
             </div>
             <div class="field">
@@ -82,80 +186,87 @@
           </div>
 
           <div id="advanced-fields" hidden>
-            <div class="table-wrap">
-              <table class="groups-table">
-                <caption class="visually-hidden">Attendee groups</caption>
-                <thead>
-                  <tr><th scope="col">Role</th><th scope="col">Count</th><th scope="col">Annual salary</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
-                </thead>
-                <tbody id="groups-body"></tbody>
-              </table>
-            </div>
-            <button id="btn-add-group" class="btn btn-ghost" type="button">+ Add group</button>
+            <ol class="tariffs" id="groups-body" aria-label="Tariffs by role"></ol>
+            <button id="btn-add-group" class="btn btn-quiet" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Add a tariff</span>
+            </button>
           </div>
 
-          <div class="grid">
+          <div class="grid three">
             <div class="field">
               <label for="currency">Currency</label>
               <select id="currency" name="currency"></select>
             </div>
             <div class="field">
-              <label for="multiplier" class="label-with-tip">Fully loaded multiplier</label>
-              <span class="tip">
-                <button type="button" class="tip-btn" aria-describedby="multiplier-tip" aria-label="What is the fully loaded multiplier?">?</button>
-                <span role="tooltip" id="multiplier-tip" class="tip-text">
-                  Salary isn't the whole cost of an employee. Benefits, payroll taxes, equipment,
-                  office space and other overhead typically add 25-40%. A multiplier of 1.3 means
-                  each person really costs 1.3x their salary. Use 1.0 for salary only.
-                </span>
-              </span>
-              <input id="multiplier" name="multiplier" type="number" min="0.1" max="10" step="0.05" aria-describedby="multiplier-tip" />
+              <label for="multiplier">Fully loaded multiplier</label>
+              <input id="multiplier" name="multiplier" type="number" min="0.1" max="10" step="0.05" aria-describedby="multiplier-hint" />
             </div>
             <div class="field">
-              <label for="hours">Working hours per year</label>
+              <label for="hours">Working hours a year</label>
               <input id="hours" name="hours" type="number" min="1" max="8784" step="1" inputmode="numeric" />
             </div>
+          </div>
+          <p class="hint" id="multiplier-hint">The multiplier adds what salary leaves out: benefits, payroll taxes, equipment and office space usually add 25 to 40%. 1.3 means each person really costs 1.3 times their salary. Use 1 for salary only.</p>
+
+          <div class="field cap-field">
+            <label for="budget">Fare cap <span class="optional">(optional)</span></label>
+            <input id="budget" name="budget" type="number" min="0" step="10" inputmode="decimal" placeholder="No cap" aria-describedby="budget-hint" />
+            <p class="hint" id="budget-hint">Set what this meeting is worth. The meter's light bar fills toward it and flags the moment you go over.</p>
           </div>
         </form>
       </section>
 
-      <section class="card" aria-labelledby="history-heading">
-        <h2 id="history-heading">History</h2>
+      <section class="panel log" aria-labelledby="history-heading">
+        <div class="panel-head">
+          <h2 id="history-heading">Trip log</h2>
+          <p class="panel-sub">Every meeting you ended and saved, newest first.</p>
+        </div>
         <p id="history-total" class="history-total"></p>
         <div class="table-wrap">
           <table class="history-table" id="history-table">
-            <caption class="visually-hidden">Completed meetings</caption>
+            <caption class="visually-hidden">Saved meetings</caption>
             <thead>
               <tr>
                 <th scope="col">Date</th>
                 <th scope="col">Title</th>
-                <th scope="col">Duration</th>
-                <th scope="col">People</th>
-                <th scope="col">Cost</th>
+                <th scope="col" class="num">Duration</th>
+                <th scope="col" class="num">People</th>
+                <th scope="col" class="num">Fare</th>
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody id="history-body"></tbody>
           </table>
         </div>
-        <p id="history-empty" class="muted">No saved meetings yet. Use "End &amp; save" to record one.</p>
+        <div id="history-empty" class="empty">
+          <svg class="empty-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 6h24v36l-4-3-4 3-4-3-4 3-4-3-4 3zM18 16h12M18 22h12M18 28h7" /></svg>
+          <div>
+            <p class="empty-title">No trips logged yet.</p>
+            <p>Start the meter when your meeting starts. When it ends, press <strong>End &amp; save</strong>: you get a receipt and the trip lands here.</p>
+          </div>
+        </div>
       </section>
 
-      <section class="card" aria-labelledby="data-heading">
-        <h2 id="data-heading">Your data</h2>
-        <p class="muted">Everything is stored only in this browser. Export a backup to move it elsewhere.</p>
-        <div class="controls">
-          <button id="btn-export" class="btn" type="button">Export JSON</button>
-          <button id="btn-import" class="btn" type="button">Import JSON</button>
-          <input id="import-file" type="file" accept="application/json,.json" hidden />
-          <button id="btn-reset-all" class="btn btn-danger" type="button">Reset all data</button>
+      <section class="panel data" aria-labelledby="data-heading">
+        <div class="panel-head">
+          <h2 id="data-heading">Your data</h2>
+          <p class="panel-sub">Everything stays in this browser. Export a backup to move it to another device.</p>
         </div>
+        <div class="data-actions">
+          <button id="btn-export" class="btn" type="button">Export backup (JSON)</button>
+          <button id="btn-import" class="btn" type="button">Import backup</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <button id="btn-reset-all" class="btn btn-danger" type="button">Delete all data</button>
+        </div>
+        <p id="import-error" class="form-error" role="alert" hidden></p>
       </section>
     </main>
 
+    <div class="checker checker-bottom" aria-hidden="true"></div>
     <footer class="site-footer">
       <p>Runs entirely in your browser. Your meeting data never leaves your device.</p>
-      <p>Burnrate <span id="app-version">v1.4.1</span> · <a href="https://github.com/lance6x5/meeting-cost-timer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://github.com/lance6x5/meeting-cost-timer/issues" target="_blank" rel="noopener">Issues</a></p>
+      <p>Burnrate <span id="app-version">v1.5.0</span> · <a href="https://github.com/lance6x5/meeting-cost-timer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> · <a href="https://github.com/lance6x5/meeting-cost-timer/issues" target="_blank" rel="noopener">Issues</a></p>
       <p id="visits" class="visits" aria-live="polite" hidden></p>
       <p class="studio-credit">
         <img src="silverlight-mark.svg" alt="" width="16" height="16" />
@@ -171,16 +282,19 @@
 
     <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
       <form method="dialog">
-        <h2 id="confirm-title">Reset all data?</h2>
-        <p id="confirm-desc">This permanently deletes your setup, meeting history and any running timer from this browser. Consider exporting first.</p>
-        <div class="controls">
-          <button value="cancel" class="btn" autofocus>Cancel</button>
+        <h2 id="confirm-title">Delete all data?</h2>
+        <p id="confirm-desc">This permanently deletes your fare setup, your trip log and any running meter from this browser. Export a backup first if you might want it back.</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn" autofocus>Keep my data</button>
           <button value="confirm" class="btn btn-danger">Delete everything</button>
         </div>
       </form>
     </dialog>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span id="toast-text"></span>
+      <button id="toast-action" class="toast-action" type="button" hidden></button>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
